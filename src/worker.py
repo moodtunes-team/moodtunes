@@ -77,19 +77,10 @@ def run(msg_id, job):
     finally:
         slots.release()
 
-def recover_stuck_jobs():
-    # Jobs a crashed worker took but never finished (idle > 10 s)
-    claimed = r.xautoclaim(STREAM, GROUP, CONSUMER, min_idle_time=10000, start_id="0-0")
-    for msg_id, job in claimed[1]:
-        print(f"{CONSUMER} recovering stuck job {job.get('job_id')}")
-        slots.acquire()
-        pool.submit(run, msg_id, job)
-
 print(f"{CONSUMER} waiting for jobs ({POOL_SIZE} threads)...")
 while True:
     try:
         setup()
-        recover_stuck_jobs()
         while True:
             slots.acquire()  # only read a job when a thread is free
             try:
