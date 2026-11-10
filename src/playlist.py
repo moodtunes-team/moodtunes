@@ -14,7 +14,7 @@ TARGETS = {
 }
 
 songs = pd.read_csv("data/tracks_labeled.csv")
-songs = songs[songs["popularity"] >= 40].reset_index(drop=True)
+songs = songs[songs["popularity"] >= 40].sort_values("popularity", ascending=False).drop_duplicates(subset=["track_name", "artists"]).reset_index(drop=True)
 
 scaler = StandardScaler()
 scaled = scaler.fit_transform(songs[AUDIO])
