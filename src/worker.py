@@ -17,7 +17,7 @@ STREAM, GROUP = "jobs", "workers"
 CONSUMER = f"worker-{socket.gethostname()}-{os.getpid()}"
 POOL_SIZE = int(os.getenv("WORKER_THREADS", "4"))
 
-r = redis.Redis(decode_responses=True, socket_keepalive=True,
+r = redis.Redis(host=os.getenv("REDIS_HOST", "127.0.0.1"), decode_responses=True, socket_keepalive=True,
                 health_check_interval=30, socket_timeout=10)
 
 mood_breaker = CircuitBreaker("mood-service", failure_threshold=3, reset_timeout=15)
