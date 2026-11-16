@@ -18,7 +18,7 @@ JWT_ALG = "HS256"
 TOKEN_HOURS = 24
 
 app = FastAPI(title="MoodTunes - API Gateway")
-r = redis.Redis(decode_responses=True)
+r = redis.Redis(host=os.getenv("REDIS_HOST", "127.0.0.1"), decode_responses=True)
 bearer = HTTPBearer()
 init_db()
 
