@@ -27,7 +27,7 @@ def recommend(mood, n=10, pool=200):
     nn = NearestNeighbors(n_neighbors=min(pool, len(idx))).fit(scaled[idx])
     _, nearest = nn.kneighbors(target_scaled)
     candidates = songs.loc[idx[nearest[0]]]
-    return candidates.sample(n)[["track_name", "artists", "track_genre", "valence", "energy"]]
+    return candidates.sample(n)[["track_id", "track_name", "artists", "track_genre", "valence", "energy"]]
 
 if __name__ == "__main__":
     from text_mood import detect_mood

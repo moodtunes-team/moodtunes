@@ -59,7 +59,19 @@ SCHEMA = [
         input_text TEXT NOT NULL,
         mood VARCHAR(16),
         status VARCHAR(16) NOT NULL DEFAULT 'pending',
+        songs JSON NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id)
+    )""",
+    """CREATE TABLE IF NOT EXISTS liked_songs (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        track_id VARCHAR(64) NOT NULL,
+        track_name VARCHAR(255) NOT NULL,
+        artists VARCHAR(512),
+        track_genre VARCHAR(64),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_user_track (user_id, track_id),
         FOREIGN KEY (user_id) REFERENCES users(id)
     )""",
 ]
@@ -69,8 +81,15 @@ def init_db():
     with get_conn() as conn:
         for stmt in SCHEMA:
             conn.execute(stmt)
+    # Upgrade a history table created before the songs column existed
+    try:
+        with get_conn() as conn:
+            conn.execute("ALTER TABLE history ADD COLUMN songs JSON NULL")
+    except pymysql.err.OperationalError as e:
+        if e.args[0] != 1060:  # 1060 = column already exists
+            raise
 
 
 if __name__ == "__main__":
     init_db()
-    print("Tables ready: users, history")
+    print("Tables ready: users, history, liked_songs")
