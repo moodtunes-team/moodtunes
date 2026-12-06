@@ -1,0 +1,105 @@
+# MoodTunes – start the whole system with:   docker compose up --build
+# Open http://localhost:8000      Scale workers:  docker compose up --scale worker=3
+
+x-app: &app
+  build: .
+  image: moodtunes-app:latest
+  restart: unless-stopped
+  environment:
+    REDIS_HOST: redis
+    MOOD_URL: http://mood:8001
+    PLAYLIST_URL: http://playlist:8002
+    DB_HOST: db
+    DB_PORT: "3306"
+    DB_USER: moodtunes
+    DB_PASSWORD: moodtunes
+    DB_NAME: moodtunes
+    JWT_SECRET: ${JWT_SECRET:-moodtunes-dev-secret-change-me-0123456789}
+
+services:
+  redis:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: moodtunes-root
+      MYSQL_DATABASE: moodtunes
+      MYSQL_USER: moodtunes
+      MYSQL_PASSWORD: moodtunes
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-umoodtunes", "-pmoodtunes"]
+      interval: 5s
+      retries: 30
+      start_period: 30s
+
+  # Downloads and labels the dataset once; skipped if data/tracks_labeled.csv already exists
+  data-prep:
+    <<: *app
+    restart: "no"
+    command: sh -c "test -f data/tracks_labeled.csv || (python src/download_data.py && python src/label_moods.py)"
+    volumes:
+      - ./data:/app/data
+
+  mood:
+    <<: *app
+    command: uvicorn mood_service:app --app-dir src --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      retries: 30
+      start_period: 120s
+
+  playlist:
+    <<: *app
+    command: uvicorn playlist_service:app --app-dir src --host 0.0.0.0 --port 8002
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      data-prep:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 10s
+      retries: 30
+      start_period: 60s
+
+  worker:
+    <<: *app
+    command: python -u src/worker.py
+    depends_on:
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      mood:
+        condition: service_healthy
+      playlist:
+        condition: service_healthy
+
+  gateway:
+    <<: *app
+    command: uvicorn gateway:app --app-dir src --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  hf-cache:

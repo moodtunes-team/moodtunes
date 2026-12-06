@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+redis
+httpx
+pandas
+scikit-learn
+joblib
+datasets
+transformers
+pymysql
+cryptography
+pyjwt
+bcrypt
