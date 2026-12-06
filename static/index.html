@@ -1,156 +1,247 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MoodTunes</title>
+<title>Naga Swetha Vishali Varnajosyula — Data & Software Engineer</title>
+<meta name="description" content="Data and software engineer with 4 years of professional experience delivering enterprise data solutions at Accenture, now completing an M.S. in Computer Science (4.0 GPA).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root { --bg:#0f1115; --card:#181b22; --text:#e8e8ec; --muted:#8b8f9a; --accent:#7c5cff; --border:#262a33;
-  --happy:#f5b82e; --energetic:#ff5d5d; --sad:#4f8cff; --calm:#3ecf8e; }
-* { box-sizing:border-box; }
-body { margin:0; font-family:-apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
-.wrap { max-width:720px; margin:0 auto; padding:40px 20px; }
-h1 { margin:0 0 4px; font-size:32px; } h1 span { color:var(--accent); }
-.sub { color:var(--muted); margin:0 0 28px; }
-.card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:20px; }
-input, textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:12px; font-size:15px; margin-bottom:12px; font-family:inherit; }
-textarea { min-height:90px; resize:vertical; }
-button { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:12px 18px; font-size:15px; cursor:pointer; font-weight:600; }
-button.ghost { background:transparent; border:1px solid var(--border); color:var(--muted); }
-button:disabled { opacity:.5; cursor:wait; }
-.row { display:flex; gap:10px; }
-.hidden { display:none; }
-.msg { color:var(--muted); font-size:14px; min-height:20px; }
-.err { color:var(--energetic); }
-.top { display:flex; justify-content:space-between; align-items:center; }
-.badge { display:inline-block; padding:6px 14px; border-radius:999px; font-weight:700; text-transform:capitalize; color:#111; }
-.song { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); }
-.song:last-child { border-bottom:0; }
-.song .name { font-weight:600; } .song .artist { color:var(--muted); font-size:14px; }
-.song .genre { color:var(--muted); font-size:12px; white-space:nowrap; margin-left:12px; }
-.hist { padding:8px 0; border-bottom:1px solid var(--border); font-size:14px; display:flex; justify-content:space-between; gap:10px; }
+:root{
+  --paper:#FBFAF7; --ink:#15233B; --muted:#5A6577; --line:#DDE3EC;
+  --accent:#1F3A6E; --accent-soft:#DCE5F2; --card:#FFFFFF;
+  --display:'Fraunces',Georgia,serif; --body:'Hanken Grotesk',sans-serif; --mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:920px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+
+/* hero */
+header{padding:90px 0 60px;border-bottom:1px solid var(--line)}
+header .mono{margin-bottom:20px}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(2.6rem,7vw,4.4rem);line-height:1.02;letter-spacing:-.02em}
+h1 em{font-style:italic;color:var(--accent)}
+.tagline{font-size:1.15rem;color:var(--muted);max-width:620px;margin:24px 0 30px}
+.contact{display:flex;flex-wrap:wrap;gap:10px}
+.contact a{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:40px;padding:8px 16px;transition:all .2s}
+.contact a:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+
+/* sections */
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:36px}
+.sec-head h2{font-family:var(--display);font-weight:500;font-size:1.9rem;letter-spacing:-.01em}
+.sec-head .num{font-family:var(--mono);font-size:.8rem;color:var(--accent)}
+
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.skill-group h3{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tags span{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 11px;font-size:.85rem}
+
+/* projects */
+.project{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;margin-bottom:18px;transition:all .25s}
+.project:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(27,26,23,.07);border-color:var(--accent-soft)}
+.project .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.project h3{font-family:var(--display);font-weight:500;font-size:1.4rem}
+.badge{font-family:var(--mono);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:30px;white-space:nowrap}
+.badge.live{background:#1F6F5C;color:#fff}
+.badge.wip{background:var(--accent-soft);color:var(--accent)}
+.project p{color:var(--muted);margin:12px 0 16px;font-size:.98rem}
+.stack{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin-bottom:16px}
+.plinks{display:flex;gap:14px}
+.plinks a{font-family:var(--mono);font-size:.78rem;color:var(--accent);border-bottom:1px solid transparent;transition:.2s}
+.plinks a:hover{border-color:var(--accent)}
+
+/* experience timeline */
+.exp{position:relative;padding-left:26px;border-left:2px solid var(--line)}
+.job{position:relative;padding-bottom:34px}
+.job:last-child{padding-bottom:0}
+.job::before{content:'';position:absolute;left:-33px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--paper);border:2px solid var(--accent)}
+.job .when{font-family:var(--mono);font-size:.74rem;color:var(--accent);letter-spacing:.04em}
+.job h3{font-family:var(--display);font-weight:500;font-size:1.25rem;margin:5px 0 2px}
+.job .org{color:var(--muted);font-size:.92rem;margin-bottom:12px}
+.job ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.job li{position:relative;padding-left:18px;font-size:.95rem;color:#37352F}
+.job li::before{content:'—';position:absolute;left:0;color:var(--accent)}
+
+/* education */
+.edu-item{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 0;border-bottom:1px dashed var(--line)}
+.edu-item:last-child{border:none}
+.edu-item h3{font-family:var(--display);font-weight:500;font-size:1.15rem}
+.edu-item .det{color:var(--muted);font-size:.9rem}
+.edu-item .gpa{font-family:var(--mono);font-size:.82rem;color:var(--accent);white-space:nowrap}
+
+/* footer */
+footer{padding:54px 0 70px;text-align:center}
+footer .mono{margin-bottom:14px}
+footer h2{font-family:var(--display);font-weight:500;font-size:1.7rem;margin-bottom:18px}
+footer a.mail{font-family:var(--mono);font-size:1rem;color:var(--accent);border-bottom:1px solid var(--accent);padding-bottom:2px}
+.note{margin-top:40px;font-size:.78rem;color:var(--muted)}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:560px){header{padding:60px 0 40px}section{padding:48px 0}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Mood<span>Tunes</span></h1>
-  <p class="sub">Tell us how you feel. Get a playlist that matches.</p>
 
-  <div id="auth" class="card">
-    <input id="username" placeholder="Username" autocomplete="username">
-    <input id="password" type="password" placeholder="Password (min 6 characters)" autocomplete="current-password">
-    <div class="row">
-      <button onclick="login()">Log in</button>
-      <button class="ghost" onclick="register()">Create account</button>
+<header>
+  <div class="wrap">
+    <p class="mono">Data · Software · Engineering</p>
+    <h1>Naga Swetha<br>Vishali <em>Varnajosyula</em></h1>
+    <p class="tagline">Data and software engineer with four years of professional experience delivering enterprise data and migration solutions at Accenture across six countries. Now completing an M.S. in Computer Science (4.0 GPA) and building projects in data engineering and machine learning.</p>
+    <div class="contact">
+      <a href="mailto:varnajosyulanagaswethavishali@gmail.com">Email</a>
+      <a href="https://github.com/nagavarna-dev" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/naga-swetha-vishali-varnajosyula-7969081a9" target="_blank" rel="noopener" id="linkedin">LinkedIn</a>
+      <a href="tel:+16182030263">+1 (618) 203-0263</a>
     </div>
-    <p id="authMsg" class="msg"></p>
   </div>
+</header>
 
-  <div id="app" class="hidden">
-    <div class="card">
-      <div class="top"><strong id="hello"></strong><button class="ghost" onclick="logout()">Log out</button></div>
-      <br>
-      <textarea id="text" placeholder="How are you feeling right now?"></textarea>
-      <button id="go" onclick="getPlaylist()">Get my playlist</button>
-      <p id="status" class="msg"></p>
-    </div>
-    <div id="result" class="card hidden"></div>
-    <div class="card"><strong>Your mood history</strong><div id="history"></div></div>
+<section>
+  <div class="wrap reveal">
+    <div class="sec-head"><span class="num">01</span><h2>About</h2></div>
+    <p style="font-size:1.08rem;max-width:680px;color:#34322C">I build reliable systems with data. Over four years at Accenture I delivered end-to-end ETL and enterprise data migration for global clients across six countries — designing data flows, building SQL validation frameworks, and seeing projects through multiple zero-defect production go-lives. As a graduate researcher I engineered an automated pipeline processing over 1.5 billion records. I'm now completing an M.S. in Computer Science (4.0 GPA) and extending that foundation into data engineering and machine learning, applying the same focus on validated, dependable pipelines to new tools and problems.</p>
   </div>
-</div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <div class="sec-head"><span class="num">02</span><h2>Skills</h2></div>
+    <div class="skills">
+      <div class="skill-group"><h3>Enterprise Data / SAP</h3><div class="tags"><span>SAP BODS</span><span>Data migration</span><span>ETL &amp; data flows</span><span>Cutover &amp; reconciliation</span><span>FI / MM / PP / SD</span><span>Classification (CA-CL)</span></div></div>
+      <div class="skill-group"><h3>Languages</h3><div class="tags"><span>SQL (advanced)</span><span>Python</span><span>Bash</span><span>C</span><span>Java</span></div></div>
+      <div class="skill-group"><h3>Data &amp; ML</h3><div class="tags"><span>ETL pipelines</span><span>Validation frameworks</span><span>Schema design</span><span>Pandas / NumPy</span><span>scikit-learn</span><span>OpenCV / YOLOv8</span></div></div>
+      <div class="skill-group"><h3>Tools &amp; Process</h3><div class="tags"><span>MS SQL Server</span><span>JIRA / HP ALM</span><span>Agile / Scrum</span><span>Git</span><span>Tableau / Power BI</span><span>Linux / WSL</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <div class="sec-head"><span class="num">03</span><h2>Projects</h2></div>
+
+    <div class="project">
+      <div class="top">
+        <h3>Real-Time Object Detection System</h3>
+        <span class="badge live">Live</span>
+      </div>
+      <p>End-to-end YOLOv8 inference pipeline with CLAHE lighting normalization and a threaded capture stage that decouples frame I/O from inference. Sustains ~16 FPS on CPU with stable per-frame latency, visualized with Matplotlib.</p>
+      <div class="stack">YOLOv8 · Python · OpenCV · Matplotlib · Threading · Docker-ready</div>
+      <div class="plinks"><a href="https://github.com/nagavarna-dev/realtime-object-detection" target="_blank" rel="noopener">View repository →</a></div>
+    </div>
+
+    <div class="project">
+      <div class="top">
+        <h3>LLM Methods for Time-Series Forecasting</h3>
+        <span class="badge live">Live</span>
+      </div>
+      <p>A comparative study of five LLM-based forecasting approaches — prompting, in-context learning, RAG, and LoRA / AdaLoRA fine-tuning — benchmarked on METR-LA traffic and WeatherBench Z500 datasets, including a documented negative result on retrieval reranking.</p>
+      <div class="stack">PyTorch · Hugging Face PEFT · FAISS · Groq (LLaMA-3.1) · TinyLlama</div>
+      <div class="plinks"><a href="https://github.com/nagavarna-dev/llm-timeseries-forecasting" target="_blank" rel="noopener">View repository →</a></div>
+    </div>
+
+    <div class="project">
+      <div class="top">
+        <h3>Real-Time Anomaly Detection Platform</h3>
+        <span class="badge wip">In Progress</span>
+      </div>
+      <p>An MLOps system scoring streaming transactions in real time: Kafka ingestion, a containerized FastAPI scoring service, Airflow-orchestrated retraining with dbt feature builds, and data-drift monitoring that triggers retraining on distribution shifts.</p>
+      <div class="stack">Kafka · FastAPI · Airflow · dbt · Docker · Cloud</div>
+      <div class="plinks"><a href="https://github.com/nagavarna-dev" target="_blank" rel="noopener">Repository coming soon →</a></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <div class="sec-head"><span class="num">04</span><h2>Experience</h2></div>
+    <div class="exp">
+      <div class="job">
+        <span class="when">Jan 2025 — Present</span>
+        <h3>Graduate Research Assistant</h3>
+        <p class="org">SIU College of Agricultural Sciences · Carbondale, IL</p>
+        <ul>
+          <li>Engineered an automated Bash &amp; Python pipeline processing 1.5 billion+ sequencing records across 472 datasets, with 48-hour unattended execution and structured logging.</li>
+          <li>Increased variant detection 5× (804 → 4,041) by tuning the CRISP variant caller through iterative configuration testing.</li>
+          <li>Built a Python tool parsing 53 MB structured text files into 19 formatted Excel reports with auto-filters and computed aggregations.</li>
+        </ul>
+      </div>
+      <div class="job">
+        <span class="when">Aug 2025 — Dec 2025</span>
+        <h3>Graduate Teaching Assistant — Operating Systems</h3>
+        <p class="org">Southern Illinois University · Carbondale, IL</p>
+        <ul>
+          <li>Taught OS concepts (processes, scheduling, memory management) through office hours and review sessions.</li>
+          <li>Built a Python &amp; OpenCV tool to collect and label image datasets, cutting manual labeling effort ~50%.</li>
+          <li>Prototyped LLM-based auto-grading to surface common student error patterns.</li>
+        </ul>
+      </div>
+      <div class="job">
+        <span class="when">Aug 2021 — Aug 2025</span>
+        <h3>SAP BODS Developer / Data Migration Consultant</h3>
+        <p class="org">Accenture · India &amp; France</p>
+        <ul>
+          <li>Built SAP BODS jobs, workflows, and dataflows to extract, cleanse, transform, and load 20M+ records from legacy systems into SAP across six countries.</li>
+          <li>Delivered key SAP objects: GL master, Material Master, Batch Master, Bill of Materials, BOM &amp; Material Classification, and Customer Master Relations.</li>
+          <li>Worked extensively with the SAP Classification System (CA-CL) — characteristics, classes, and assignments requiring careful cross-system harmonization.</li>
+          <li>Built SQL validation frameworks and reconciliation dashboards for pre/post-load integrity, reducing post-migration defects ~30%.</li>
+          <li>Led DEV/UAT/PROD deployments and daily stand-ups, delivering multiple zero-defect production cutovers during international go-lives.</li>
+        </ul>
+      </div>
+      <div class="job">
+        <span class="when">2019 — 2020</span>
+        <h3>Research Intern — Railway Signaling &amp; Defense Telemetry</h3>
+        <p class="org">South Central Railways · DRDO · India</p>
+        <ul>
+          <li>Contributed to real-time safety and anomaly detection algorithms for distributed railway signaling systems.</li>
+          <li>Applied signal analysis and modeling techniques to defense telemetry data for embedded systems.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <div class="sec-head"><span class="num">05</span><h2>Education</h2></div>
+    <div class="edu-item">
+      <div><h3>M.S. Computer Science</h3><p class="det">Southern Illinois University, Carbondale, IL · Expected May 2027</p></div>
+      <span class="gpa">GPA 4.0 / 4.0</span>
+    </div>
+    <div class="edu-item">
+      <div><h3>B.E. Electronics &amp; Communication Engineering</h3><p class="det">SCSVMV University, Tamil Nadu, India · 2017 – 2021</p></div>
+      <span class="gpa">GPA 9.01 / 10</span>
+    </div>
+    <div style="margin-top:24px;font-size:.92rem;color:var(--muted)">
+      <span class="mono" style="display:block;margin-bottom:8px">Recognition</span>
+      “Emerging Employee of the Year” at Accenture for innovation in AI &amp; automation · Zero-defect record across international SAP go-lives · State-level athlete (Discus Throw, top-2 ranking).
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap reveal">
+    <p class="mono">Let's talk</p>
+    <h2>Open to data, software &amp; engineering roles</h2>
+    <a class="mail" href="mailto:varnajosyulanagaswethavishali@gmail.com">varnajosyulanagaswethavishali@gmail.com</a>
+    <p class="note">Built and deployed by hand with HTML, CSS &amp; GitHub Pages.</p>
+  </div>
+</footer>
+
 <script>
-const MOOD_COLORS = {happy:"var(--happy)", energetic:"var(--energetic)", sad:"var(--sad)", calm:"var(--calm)"};
-let token = localStorage.getItem("mt_token");
-let username = localStorage.getItem("mt_user");
-
-const $ = id => document.getElementById(id);
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
-
-async function api(path, options = {}) {
-  const headers = {"Content-Type": "application/json"};
-  if (token) headers["Authorization"] = "Bearer " + token;
-  const res = await fetch(path, {...options, headers});
-  const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && token) { logout(); throw new Error("Session expired, please log in again"); }
-  if (!res.ok) throw new Error(data.detail || "Request failed");
-  return data;
-}
-
-function creds() {
-  return JSON.stringify({username: $("username").value.trim(), password: $("password").value});
-}
-
-function authMsg(text, isError) { $("authMsg").textContent = text; $("authMsg").className = isError ? "msg err" : "msg"; }
-
-async function register() {
-  try { await api("/register", {method: "POST", body: creds()}); authMsg("Account created. Now log in.", false); }
-  catch (e) { authMsg(e.message, true); }
-}
-
-async function login() {
-  try {
-    const data = await api("/login", {method: "POST", body: creds()});
-    token = data.access_token; username = $("username").value.trim();
-    localStorage.setItem("mt_token", token); localStorage.setItem("mt_user", username);
-    authMsg("", false); show();
-  } catch (e) { authMsg(e.message, true); }
-}
-
-function logout() {
-  token = null; localStorage.removeItem("mt_token"); localStorage.removeItem("mt_user");
-  $("result").classList.add("hidden"); show();
-}
-
-function show() {
-  $("auth").classList.toggle("hidden", !!token);
-  $("app").classList.toggle("hidden", !token);
-  if (token) { $("hello").textContent = "Hi, " + username; loadHistory(); }
-}
-
-async function getPlaylist() {
-  const text = $("text").value.trim();
-  if (!text) return;
-  $("go").disabled = true; $("status").className = "msg"; $("status").textContent = "Reading your mood...";
-  try {
-    const {job_id} = await api("/playlist", {method: "POST", body: JSON.stringify({text})});
-    let result;
-    for (let i = 0; i < 30; i++) {
-      await sleep(1000);
-      result = await api("/playlist/" + job_id);
-      if (result.status !== "pending") break;
-    }
-    if (result.status === "done") { renderResult(result); $("status").textContent = ""; }
-    else if (result.status === "failed") throw new Error(result.error);
-    else throw new Error("Still working, try again in a moment");
-    loadHistory();
-  } catch (e) { $("status").textContent = e.message; $("status").className = "msg err"; }
-  $("go").disabled = false;
-}
-
-function renderResult(r) {
-  const mood = r.mood.mood;
-  $("result").innerHTML =
-    `<div class="top"><span class="badge" style="background:${MOOD_COLORS[mood]}">${esc(mood)}</span>` +
-    `<span class="msg">detected: ${esc(r.mood.emotion)} (${Math.round(r.mood.confidence * 100)}%)</span></div><br>` +
-    r.songs.map(s =>
-      `<div class="song"><div><div class="name">${esc(s.track_name)}</div>` +
-      `<div class="artist">${esc((s.artists || "").replaceAll(";", ", "))}</div></div>` +
-      `<div class="genre">${esc(s.track_genre)}</div></div>`).join("");
-  $("result").classList.remove("hidden");
-}
-
-async function loadHistory() {
-  try {
-    const data = await api("/history");
-    $("history").innerHTML = data.history.length ? data.history.map(h =>
-      `<div class="hist"><span>${esc(h.input_text)}</span>` +
-      `<span class="badge" style="background:${MOOD_COLORS[h.mood] || "var(--border)"};padding:2px 10px;font-size:12px">${esc(h.mood || h.status)}</span></div>`
-    ).join("") : '<p class="msg">No moods yet.</p>';
-  } catch (e) { $("history").innerHTML = `<p class="msg err">${esc(e.message)}</p>`; }
-}
-
-show();
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+// LinkedIn placeholder: replace # with your real URL, or this hides itself if left blank
+const li=document.getElementById('linkedin');
+if(li.getAttribute('href')==='#'){li.addEventListener('click',e=>{e.preventDefault();alert('Add your LinkedIn URL in index.html (search for id=\"linkedin\").')})}
 </script>
 </body>
 </html>
