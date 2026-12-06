@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 import bcrypt
 import jwt
-import psycopg
+import pymysql
 import redis
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -49,7 +49,7 @@ def register(c: Credentials):
         with get_conn() as conn:
             conn.execute("INSERT INTO users (username, password_hash) VALUES (%s, %s)",
                          (c.username, pw_hash))
-    except psycopg.errors.UniqueViolation:
+    except pymysql.err.IntegrityError:
         raise HTTPException(status_code=409, detail="username already taken")
     return {"message": "registered", "username": c.username}
 
