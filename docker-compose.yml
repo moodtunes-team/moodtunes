@@ -1,8 +1,5 @@
 # MoodTunes – start the whole system with:   docker compose up --build
 # Open http://localhost:8000      Scale workers:  docker compose up --scale worker=3
-#
-# Note: the database is PostgreSQL for now, because the code still uses it.
-# When the MySQL switch (#17) is merged, replace the "db" service with mysql:8.
 
 x-app: &app
   build: .
@@ -12,7 +9,11 @@ x-app: &app
     REDIS_HOST: redis
     MOOD_URL: http://mood:8001
     PLAYLIST_URL: http://playlist:8002
-    DATABASE_URL: host=db user=moodtunes password=moodtunes dbname=moodtunes
+    DB_HOST: db
+    DB_PORT: "3306"
+    DB_USER: moodtunes
+    DB_PASSWORD: moodtunes
+    DB_NAME: moodtunes
     JWT_SECRET: ${JWT_SECRET:-moodtunes-dev-secret-change-me-0123456789}
 
 services:
@@ -24,17 +25,19 @@ services:
       retries: 10
 
   db:
-    image: postgres:16
+    image: mysql:8
     environment:
-      POSTGRES_USER: moodtunes
-      POSTGRES_PASSWORD: moodtunes
-      POSTGRES_DB: moodtunes
+      MYSQL_ROOT_PASSWORD: moodtunes-root
+      MYSQL_DATABASE: moodtunes
+      MYSQL_USER: moodtunes
+      MYSQL_PASSWORD: moodtunes
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U moodtunes"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-umoodtunes", "-pmoodtunes"]
       interval: 5s
-      retries: 10
+      retries: 30
+      start_period: 30s
 
   # Downloads and labels the dataset once; skipped if data/tracks_labeled.csv already exists
   data-prep:
@@ -47,6 +50,8 @@ services:
   mood:
     <<: *app
     command: uvicorn mood_service:app --app-dir src --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
     volumes:
       - hf-cache:/root/.cache/huggingface
     healthcheck:
@@ -58,6 +63,8 @@ services:
   playlist:
     <<: *app
     command: uvicorn playlist_service:app --app-dir src --host 0.0.0.0 --port 8002
+    ports:
+      - "8002:8002"
     volumes:
       - ./data:/app/data
     depends_on:
