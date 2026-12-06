@@ -60,7 +60,7 @@ flowchart LR
 | Message broker | Redis 7: Streams, consumer groups, Pub/Sub |
 | Database | MySQL 8 (PyMySQL driver); switched from PostgreSQL on the instructor's suggestion (issue #17) |
 | Security | PyJWT (HS256), bcrypt |
-| Deployment | Docker Compose (in progress, PR #34) |
+| Deployment | Docker, Docker Compose (7 services, MySQL 8; PR #34) |
 | Project management | GitHub Projects, Issues, Milestones, Pull Requests |
 
 ---
@@ -164,7 +164,7 @@ uvicorn gateway:app --app-dir src --port 8000
 
 Open <http://127.0.0.1:8000>, create an account and enter a mood.
 
-**With Docker (in progress):** `docker compose up --build` – see PR #34.
+**With Docker:** `docker compose up --build`, then open <http://localhost:8000>. Scale workers with `docker compose up -d --scale worker=3`.
 
 ---
 
@@ -207,7 +207,7 @@ Real problems we hit while building and testing, and how each was fixed.
 | PostgreSQL database | **MySQL 8** (issue #17) | Instructor's suggestion; the Repository pattern in `db.py` kept the change to two files |
 | Job recovery (re-claiming jobs from crashed workers) | **Removed** (issue #19) | Instructor's suggestion to keep the scope focused |
 | History stored mood only | **History stores the full playlist**, plus a new **Liked songs** list (issue #36) | Users wanted to see old playlists again and keep favourites |
-| Docker Compose for one-command start | **Still in progress** (PR #34); local run is the supported path | Windows virtualization setup took longer than planned |
+| Docker Compose for one-command start | **Finished late** (PR #34), switched to MySQL; 11 of 11 tests pass in Docker | Windows virtualization setup took longer than planned |
 | Genre filter for playlists (issue #20) | **Not done** | Time; left as future work |
 
 ---
