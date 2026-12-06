@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/nagaswethavishalivarnajosyula/miniconda3/envs/moodtunes/bin/python3.11
+cachedir: .pytest_cache
+rootdir: /Users/nagaswethavishalivarnajosyula/moodtunes
+plugins: anyio-4.15.1
+collecting ... collected 11 items
+
+tests/test_system.py::test_all_services_healthy PASSED                   [  9%]
+tests/test_system.py::test_mood_detection_clear_sentences PASSED         [ 18%]
+tests/test_system.py::test_playlist_has_10_unique_songs_for_every_mood PASSED [ 27%]
+tests/test_system.py::test_playlist_matches_mood_direction PASSED        [ 36%]
+tests/test_system.py::test_duplicate_username_rejected PASSED            [ 45%]
+tests/test_system.py::test_short_password_rejected PASSED                [ 54%]
+tests/test_system.py::test_wrong_password_rejected PASSED                [ 63%]
+tests/test_system.py::test_protected_endpoints_need_token PASSED         [ 72%]
+tests/test_system.py::test_end_to_end_playlist_and_history PASSED        [ 81%]
+tests/test_system.py::test_users_cannot_see_each_others_jobs PASSED      [ 90%]
+tests/test_system.py::test_like_unlike_and_no_duplicate_likes PASSED     [100%]
+
+============================== 11 passed in 3.54s ==============================
