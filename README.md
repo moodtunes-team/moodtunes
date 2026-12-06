@@ -218,7 +218,7 @@ All three members are developers on the project. Each owns a set of modules.
 
 | Member | Role | Modules owned |
 |---|---|---|
-| Varnajosyula Naga Swetha Vishali | Developer, team lead | Data pipeline and mood labelling, Random Forest validation, mood service, playlist service, Redis queue and worker pool, circuit breaker and bulkhead, liked songs and playlist history |
+| Varnajosyula Naga Swetha Vishali | Developer | Data pipeline and mood labelling, Random Forest validation, mood service, playlist service, Redis queue and worker pool, circuit breaker and bulkhead, liked songs and playlist history |
 | Sai Sriya Chundru | Developer | API gateway, JWT/bcrypt security, MySQL database layer, web page |
 | Amireddy Pallavi | Developer | Infrastructure: Dockerfile, Docker Compose, configurable service hosts (PR #34), Windows setup and testing |
 
