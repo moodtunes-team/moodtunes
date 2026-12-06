@@ -60,8 +60,8 @@ def handle(msg_id, job):
     r.set(f"result:{job_id}", json.dumps(result), ex=3600)
     try:
         with get_conn() as conn:
-            conn.execute("UPDATE history SET status = %s, mood = %s WHERE job_id = %s",
-                         (result["status"], result.get("mood", {}).get("mood"), job_id))
+            conn.execute("UPDATE history SET status = %s, mood = %s, songs = %s WHERE job_id = %s",
+                         (result["status"], result.get("mood", {}).get("mood"), json.dumps(result.get("songs")) if result.get("songs") else None, job_id))
     except Exception as e:
         print(f"{CONSUMER} history update failed for {job_id}: {e}")
     r.publish("results", json.dumps({"job_id": job_id, "status": result["status"]}))
