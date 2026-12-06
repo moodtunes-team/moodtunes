@@ -6,10 +6,10 @@
 <title>MoodTunes</title>
 <style>
 :root { --bg:#0f1115; --card:#181b22; --text:#e8e8ec; --muted:#8b8f9a; --accent:#7c5cff; --border:#262a33;
-  --happy:#f5b82e; --energetic:#ff5d5d; --sad:#4f8cff; --calm:#3ecf8e; }
+  --happy:#f5b82e; --energetic:#ff5d5d; --sad:#4f8cff; --calm:#3ecf8e; --like:#ff4f81; }
 * { box-sizing:border-box; }
 body { margin:0; font-family:-apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
-.wrap { max-width:720px; margin:0 auto; padding:40px 20px; }
+.wrap { max-width:760px; margin:0 auto; padding:40px 20px; }
 h1 { margin:0 0 4px; font-size:32px; } h1 span { color:var(--accent); }
 .sub { color:var(--muted); margin:0 0 28px; }
 .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:20px; }
@@ -22,13 +22,26 @@ button:disabled { opacity:.5; cursor:wait; }
 .hidden { display:none; }
 .msg { color:var(--muted); font-size:14px; min-height:20px; }
 .err { color:var(--energetic); }
-.top { display:flex; justify-content:space-between; align-items:center; }
+.top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
 .badge { display:inline-block; padding:6px 14px; border-radius:999px; font-weight:700; text-transform:capitalize; color:#111; }
-.song { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); }
+.badge.small { padding:2px 10px; font-size:12px; }
+.song { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
 .song:last-child { border-bottom:0; }
+.song .info { flex:1; min-width:0; }
 .song .name { font-weight:600; } .song .artist { color:var(--muted); font-size:14px; }
-.song .genre { color:var(--muted); font-size:12px; white-space:nowrap; margin-left:12px; }
-.hist { padding:8px 0; border-bottom:1px solid var(--border); font-size:14px; display:flex; justify-content:space-between; gap:10px; }
+.song .genre { color:var(--muted); font-size:12px; white-space:nowrap; }
+.heart { background:transparent; border:1px solid var(--border); color:var(--muted); padding:6px 10px; font-size:16px; line-height:1; border-radius:999px; }
+.heart.on { color:var(--like); border-color:var(--like); }
+.tabs { display:flex; gap:8px; margin-bottom:14px; }
+.tabs button { padding:8px 14px; font-size:14px; }
+.tabs button.off { background:transparent; border:1px solid var(--border); color:var(--muted); }
+details { border-bottom:1px solid var(--border); padding:10px 0; }
+details:last-child { border-bottom:0; }
+summary { cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; list-style:none; font-size:14px; }
+summary::-webkit-details-marker { display:none; }
+.when { color:var(--muted); font-size:12px; margin-left:6px; }
+details .songs { padding:6px 0 0 6px; }
+.empty { color:var(--muted); font-size:14px; }
 </style>
 </head>
 <body>
@@ -54,18 +67,29 @@ button:disabled { opacity:.5; cursor:wait; }
       <button id="go" onclick="getPlaylist()">Get my playlist</button>
       <p id="status" class="msg"></p>
     </div>
+
     <div id="result" class="card hidden"></div>
-    <div class="card"><strong>Your mood history</strong><div id="history"></div></div>
+
+    <div class="card">
+      <div class="tabs">
+        <button id="tabHistory" onclick="showTab('history')">Mood history</button>
+        <button id="tabLikes" class="off" onclick="showTab('likes')">♥ Liked songs</button>
+      </div>
+      <div id="history"></div>
+      <div id="likes" class="hidden"></div>
+    </div>
   </div>
 </div>
 <script>
 const MOOD_COLORS = {happy:"var(--happy)", energetic:"var(--energetic)", sad:"var(--sad)", calm:"var(--calm)"};
 let token = localStorage.getItem("mt_token");
 let username = localStorage.getItem("mt_user");
+let liked = new Map();          // track_id -> song
 
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+function attr(s) { return esc(s).replaceAll('"', "&quot;"); }
 
 async function api(path, options = {}) {
   const headers = {"Content-Type": "application/json"};
@@ -80,7 +104,6 @@ async function api(path, options = {}) {
 function creds() {
   return JSON.stringify({username: $("username").value.trim(), password: $("password").value});
 }
-
 function authMsg(text, isError) { $("authMsg").textContent = text; $("authMsg").className = isError ? "msg err" : "msg"; }
 
 async function register() {
@@ -99,13 +122,21 @@ async function login() {
 
 function logout() {
   token = null; localStorage.removeItem("mt_token"); localStorage.removeItem("mt_user");
-  $("result").classList.add("hidden"); show();
+  liked = new Map(); $("result").classList.add("hidden"); show();
 }
 
-function show() {
+async function show() {
   $("auth").classList.toggle("hidden", !!token);
   $("app").classList.toggle("hidden", !token);
-  if (token) { $("hello").textContent = "Hi, " + username; loadHistory(); }
+  if (token) { $("hello").textContent = "Hi, " + username; await loadLikes(); loadHistory(); }
+}
+
+function showTab(which) {
+  $("history").classList.toggle("hidden", which !== "history");
+  $("likes").classList.toggle("hidden", which !== "likes");
+  $("tabHistory").classList.toggle("off", which !== "history");
+  $("tabLikes").classList.toggle("off", which !== "likes");
+  if (which === "likes") renderLikes(); else loadHistory();
 }
 
 async function getPlaylist() {
@@ -128,25 +159,72 @@ async function getPlaylist() {
   $("go").disabled = false;
 }
 
+function songRow(s) {
+  const on = liked.has(s.track_id);
+  const heart = s.track_id
+    ? `<button class="heart${on ? " on" : ""}" data-id="${attr(s.track_id)}" data-name="${attr(s.track_name)}" ` +
+      `data-artists="${attr(s.artists)}" data-genre="${attr(s.track_genre)}" onclick="toggleLike(this)" ` +
+      `title="${on ? "Remove from liked songs" : "Add to liked songs"}">${on ? "♥" : "♡"}</button>`
+    : "";
+  return `<div class="song">${heart}<div class="info"><div class="name">${esc(s.track_name)}</div>` +
+    `<div class="artist">${esc((s.artists || "").replaceAll(";", ", "))}</div></div>` +
+    `<div class="genre">${esc(s.track_genre)}</div></div>`;
+}
+
 function renderResult(r) {
   const mood = r.mood.mood;
+  const detected = r.mood.emotion
+    ? `<span class="msg">detected: ${esc(r.mood.emotion)} (${Math.round(r.mood.confidence * 100)}%)</span>` : "";
   $("result").innerHTML =
-    `<div class="top"><span class="badge" style="background:${MOOD_COLORS[mood]}">${esc(mood)}</span>` +
-    `<span class="msg">detected: ${esc(r.mood.emotion)} (${Math.round(r.mood.confidence * 100)}%)</span></div><br>` +
-    r.songs.map(s =>
-      `<div class="song"><div><div class="name">${esc(s.track_name)}</div>` +
-      `<div class="artist">${esc((s.artists || "").replaceAll(";", ", "))}</div></div>` +
-      `<div class="genre">${esc(s.track_genre)}</div></div>`).join("");
+    `<div class="top"><span class="badge" style="background:${MOOD_COLORS[mood]}">${esc(mood)}</span>${detected}</div><br>` +
+    r.songs.map(songRow).join("");
   $("result").classList.remove("hidden");
+}
+
+async function toggleLike(btn) {
+  const song = {track_id: btn.dataset.id, track_name: btn.dataset.name,
+                artists: btn.dataset.artists, track_genre: btn.dataset.genre};
+  try {
+    if (liked.has(song.track_id)) {
+      await api("/likes/" + encodeURIComponent(song.track_id), {method: "DELETE"});
+      liked.delete(song.track_id);
+    } else {
+      await api("/likes", {method: "POST", body: JSON.stringify(song)});
+      liked.set(song.track_id, song);
+    }
+    document.querySelectorAll(`.heart[data-id="${CSS.escape(song.track_id)}"]`).forEach(b => {
+      const on = liked.has(song.track_id);
+      b.classList.toggle("on", on); b.textContent = on ? "♥" : "♡";
+    });
+    if (!$("likes").classList.contains("hidden")) renderLikes();
+  } catch (e) { alert(e.message); }
+}
+
+async function loadLikes() {
+  try {
+    const data = await api("/likes");
+    liked = new Map(data.likes.map(s => [s.track_id, s]));
+  } catch (e) { liked = new Map(); }
+}
+
+function renderLikes() {
+  const songs = [...liked.values()];
+  $("likes").innerHTML = songs.length ? songs.map(songRow).join("")
+    : '<p class="empty">No liked songs yet. Tap ♡ on any song to save it here.</p>';
 }
 
 async function loadHistory() {
   try {
     const data = await api("/history");
-    $("history").innerHTML = data.history.length ? data.history.map(h =>
-      `<div class="hist"><span>${esc(h.input_text)}</span>` +
-      `<span class="badge" style="background:${MOOD_COLORS[h.mood] || "var(--border)"};padding:2px 10px;font-size:12px">${esc(h.mood || h.status)}</span></div>`
-    ).join("") : '<p class="msg">No moods yet.</p>';
+    $("history").innerHTML = data.history.length ? data.history.map(h => {
+      const color = MOOD_COLORS[h.mood] || "var(--border)";
+      const when = h.created_at ? new Date(h.created_at).toLocaleString() : "";
+      const songs = (h.songs || []).length ? h.songs.map(songRow).join("")
+        : '<p class="empty">No songs saved for this request.</p>';
+      return `<details><summary><span>${esc(h.input_text)}<span class="when">${esc(when)}</span></span>` +
+        `<span class="badge small" style="background:${color}">${esc(h.mood || h.status)}</span></summary>` +
+        `<div class="songs">${songs}</div></details>`;
+    }).join("") : '<p class="empty">No moods yet.</p>';
   } catch (e) { $("history").innerHTML = `<p class="msg err">${esc(e.message)}</p>`; }
 }
 
