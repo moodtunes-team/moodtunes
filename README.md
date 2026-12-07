@@ -31,7 +31,7 @@ flowchart LR
 3. A worker in the `workers` consumer group takes the job (each job goes to exactly one worker).
 4. The worker calls the **mood service** (text → emotion → mood) and then the **playlist service** (mood → 10 songs), through a circuit breaker and a bulkhead.
 5. The worker stores the result in Redis for 1 hour, publishes "job done" on the `results` channel and updates the history row with the mood and the 10 songs.
-6. The browser polls `GET /playlist/{job_id}` and shows the playlist. The user can like any song with the ♥ button.
+6. The gateway **pushes** the result to the browser the moment the worker publishes it (Server-Sent Events on `GET /playlist/{job_id}/events`, fed by Redis Pub/Sub), so the browser does not poll. The user can like any song with the ♥ button.
 
 ---
 
@@ -39,10 +39,12 @@ flowchart LR
 
 - Free-text mood detection: happy, energetic, sad, calm
 - 10-song playlists matched by audio features, different every time, no duplicate songs
-- Asynchronous processing: the user never waits on the ML step
+- Asynchronous end to end: jobs are queued (202 Accepted) and results are pushed to the browser when ready (Server-Sent Events over Redis Pub/Sub)
 - User accounts with JWT login and bcrypt password hashing; each user sees only their own data
 - Mood history per user, with each past playlist saved and viewable again
 - Liked songs: ♥ any song to keep it in a personal Liked songs list (no duplicates, can unlike)
+- Language filter: choose a song language (13 options); the language is derived from each song's genre (for example k-pop → Korean, indian → Hindi)
+- Lyrics link on every song (opens a Genius search for that song and artist)
 - Failure handling: circuit breaker, bulkhead, timeouts, automatic Redis reconnect
 
 ---
@@ -132,6 +134,8 @@ data_sample/           50-row data sample
 | GET | `/likes` | JWT | The user's liked songs |
 | POST | `/likes` | JWT | Like a song (`track_id`, `track_name`, `artists`, `track_genre`) |
 | DELETE | `/likes/{track_id}` | JWT | Unlike a song |
+| GET | `/playlist/{job_id}/events?token=` | JWT in query | Server-Sent Events: pushes the result when ready |
+| GET | `/languages` | – | Languages accepted by `POST /playlist` |
 | GET | `/health` | – | Health check (every service has one) |
 
 Internal: mood service `POST /detect` (port 8001), playlist service `GET /playlist/{mood}` (port 8002).

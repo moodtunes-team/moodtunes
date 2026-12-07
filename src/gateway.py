@@ -3,6 +3,7 @@
 Handles login (JWT + bcrypt), accepts playlist requests and queues them in Redis,
 returns results, and stores each user's mood history and liked songs in MySQL.
 """
+import asyncio
 import json
 import os
 import uuid
@@ -12,10 +13,12 @@ import bcrypt
 import jwt
 import pymysql
 import redis
+import redis.asyncio as aioredis
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
 from db import get_conn, init_db
 
@@ -25,6 +28,12 @@ TOKEN_HOURS = 24
 
 app = FastAPI(title="MoodTunes - API Gateway")
 r = redis.Redis(host=os.getenv("REDIS_HOST", "127.0.0.1"), decode_responses=True)
+ar = aioredis.Redis(host=os.getenv("REDIS_HOST", "127.0.0.1"), decode_responses=True)  # for pushed results
+PUSH_TIMEOUT = 30  # seconds a browser waits for a pushed result
+
+# Same list as playlist.LANGUAGES (the playlist service derives language from genre)
+LANGUAGES = ["Chinese", "French", "German", "Hindi", "Japanese", "Korean", "Malay", "Persian",
+             "Portuguese", "Spanish", "Swedish", "Turkish", "English / other"]
 bearer = HTTPBearer()
 init_db()
 
@@ -36,6 +45,7 @@ class Credentials(BaseModel):
 
 class PlaylistRequest(BaseModel):
     text: str
+    language: str | None = None
 
 
 class Song(BaseModel):
@@ -45,12 +55,16 @@ class Song(BaseModel):
     track_genre: str = ""
 
 
-def current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)):
+def user_from_token(token: str):
     try:
-        payload = jwt.decode(creds.credentials, JWT_SECRET, algorithms=[JWT_ALG])
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALG])
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="invalid or expired token")
     return {"id": int(payload["sub"]), "username": payload["username"]}
+
+
+def current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)):
+    return user_from_token(creds.credentials)
 
 
 @app.get("/health")
@@ -91,12 +105,14 @@ def login(c: Credentials):
 # ---------------------------------------------------------------- playlists
 @app.post("/playlist", status_code=202)
 def create_playlist(req: PlaylistRequest, user=Depends(current_user)):
+    if req.language and req.language not in LANGUAGES:
+        raise HTTPException(status_code=400, detail=f"language must be one of {LANGUAGES}")
     job_id = uuid.uuid4().hex[:12]
     with get_conn() as conn:
         conn.execute("INSERT INTO history (user_id, job_id, input_text) VALUES (%s, %s, %s)",
                      (user["id"], job_id, req.text))
     r.set(f"result:{job_id}", json.dumps({"status": "pending"}), ex=3600)
-    r.xadd("jobs", {"job_id": job_id, "text": req.text})
+    r.xadd("jobs", {"job_id": job_id, "text": req.text, "language": req.language or ""})
     return {"job_id": job_id, "status": "pending"}
 
 
@@ -118,6 +134,52 @@ def get_playlist(job_id: str, user=Depends(current_user)):
             conn.execute("UPDATE history SET status = 'done', mood = %s, songs = %s WHERE job_id = %s",
                          (result["mood"]["mood"], json.dumps(result["songs"]), job_id))
     return result
+
+
+@app.get("/playlist/{job_id}/events")
+async def playlist_events(job_id: str, token: str):
+    """Asynchronous push: the server sends the result the moment the worker publishes it.
+
+    Server-Sent Events. Browsers' EventSource cannot set headers, so the JWT comes as ?token=.
+    """
+    user = user_from_token(token)
+
+    def owns_job():
+        with get_conn() as conn:
+            return conn.execute("SELECT 1 FROM history WHERE job_id = %s AND user_id = %s",
+                                (job_id, user["id"])).fetchone() is not None
+    if not await run_in_threadpool(owns_job):
+        raise HTTPException(status_code=404, detail="job not found")
+
+    async def stream():
+        pubsub = ar.pubsub()
+        await pubsub.subscribe("results")  # subscribe first, then check, so no result is missed
+        try:
+            data = await ar.get(f"result:{job_id}")
+            if not data or json.loads(data)["status"] == "pending":
+                loop = asyncio.get_running_loop()
+                deadline = loop.time() + PUSH_TIMEOUT
+                while True:
+                    msg = await pubsub.get_message(ignore_subscribe_messages=True, timeout=1.0)
+                    if msg and json.loads(msg["data"]).get("job_id") == job_id:
+                        break
+                    if loop.time() > deadline:
+                        yield "event: timeout\ndata: {}\n\n"
+                        return
+                    yield ": waiting\n\n"  # keeps the connection open
+                data = await ar.get(f"result:{job_id}")
+            yield f"event: result\ndata: {data}\n\n"
+        finally:
+            await pubsub.unsubscribe("results")
+            await (pubsub.aclose() if hasattr(pubsub, "aclose") else pubsub.close())
+
+    return StreamingResponse(stream(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.get("/languages")
+def languages():
+    return {"languages": LANGUAGES}
 
 
 @app.get("/history")
