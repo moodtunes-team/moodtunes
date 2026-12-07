@@ -123,3 +123,39 @@ def test_like_unlike_and_no_duplicate_likes():
     assert len(call(GW + "/likes", tok=tok)[1]["likes"]) == 1
     call(GW + "/likes/" + song["track_id"], tok=tok, method="DELETE")
     assert call(GW + "/likes", tok=tok)[1]["likes"] == []
+
+
+# ---------------------------------------------------------------- language and async push
+def test_language_filter_returns_only_that_language():
+    code, body = call(PLAY + "/playlist/happy?language=Korean")
+    songs = songs_of(body)
+    assert code == 200 and len(songs) > 0
+    assert all(s["language"] == "Korean" for s in songs)
+
+
+def test_unknown_language_rejected():
+    tok = new_user()
+    assert call(GW + "/playlist", {"text": "happy", "language": "Klingon"}, tok)[0] == 400
+
+
+def test_result_is_pushed_without_polling():
+    tok = new_user()
+    job = call(GW + "/playlist", {"text": "so happy today", "language": "Spanish"}, tok)[1]["job_id"]
+    resp = u.urlopen(f"{GW}/playlist/{job}/events?token={tok}", timeout=40)
+    event = None
+    for raw in resp:
+        line = raw.decode().strip()
+        if line.startswith("event:"):
+            event = line.split(":", 1)[1].strip()
+        elif line.startswith("data:") and event == "result":
+            result = json.loads(line[5:])
+            break
+    resp.close()
+    assert result["status"] == "done" and len(result["songs"]) > 0
+    assert all(s["language"] == "Spanish" for s in result["songs"])
+
+
+def test_push_needs_valid_token():
+    tok = new_user()
+    job = call(GW + "/playlist", {"text": "calm"}, tok)[1]["job_id"]
+    assert call(f"{GW}/playlist/{job}/events?token=bad")[0] == 401

@@ -39,20 +39,28 @@ def call_mood(text):
     resp.raise_for_status()
     return resp.json()
 
-def call_playlist(mood):
-    resp = httpx.get(f"{PLAYLIST_URL}/playlist/{mood}", timeout=5)
+def call_playlist(mood, language=None):
+    params = {"language": language} if language else {}
+    resp = httpx.get(f"{PLAYLIST_URL}/playlist/{mood}", params=params, timeout=5)
+    if resp.status_code == 404:  # no songs for this mood + language: not a service failure
+        return {"songs": [], "detail": resp.json().get("detail", "no songs found")}
     resp.raise_for_status()
     return resp.json()
 
 def process(job):
     mood = mood_bulkhead.call(mood_breaker.call, call_mood, job["text"])
-    pl = playlist_bulkhead.call(playlist_breaker.call, call_playlist, mood["mood"])
-    return {"status": "done", "mood": mood, "songs": pl["songs"]}
+    language = job.get("language") or None
+    pl = playlist_bulkhead.call(playlist_breaker.call, call_playlist, mood["mood"], language)
+    if not pl["songs"]:
+        raise LookupError(pl["detail"])
+    return {"status": "done", "mood": mood, "language": language, "songs": pl["songs"]}
 
 def handle(msg_id, job):
     job_id = job.get("job_id", "unknown")
     try:
         result = process(job)
+    except LookupError as e:
+        result = {"status": "failed", "error": str(e)}
     except (CircuitOpenError, BulkheadFullError) as e:
         result = {"status": "failed", "error": f"{e}: service busy or down, try again shortly"}
     except Exception as e:
