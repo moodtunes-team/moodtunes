@@ -21,4 +21,4 @@ tests/test_system.py::test_unknown_language_rejected PASSED              [ 86%]
 tests/test_system.py::test_result_is_pushed_without_polling PASSED       [ 93%]
 tests/test_system.py::test_push_needs_valid_token PASSED                 [100%]
 
-============================== 15 passed in 4.60s ==============================
+============================== 15 passed in 4.58s ==============================
